@@ -1,7 +1,13 @@
 @echo off
 rem One-key launcher for the library project (Windows).
 rem Keep this file ASCII-only for cmd.exe compatibility.
+rem
 rem Usage: start.bat [--content=all|backend|frontend|database]
+rem
+rem cmd.exe splits batch parameters on "=", "," and ";" just like a "for"
+rem delimiter list, so "--content=all" really arrives as two parameters:
+rem "--content" and "all". All of these spellings are accepted:
+rem   start.bat --content=all   start.bat --content all   start.bat all
 setlocal
 cd /d "%~dp0"
 
@@ -9,31 +15,53 @@ set "CONTENT=frontend"
 
 :parse
 if "%~1"=="" goto parsed
-if /I "%~1"=="--content=all" goto set_all
-if /I "%~1"=="--content=backend" goto set_backend
-if /I "%~1"=="--content=frontend" goto set_frontend
-if /I "%~1"=="--content=database" goto set_database
-if /I "%~1"=="--help" goto usage
-if /I "%~1"=="-h" goto usage
-echo Unknown argument: %~1
+set "ARG=%~1"
+if /I "%ARG%"=="--help" goto usage
+if /I "%ARG%"=="-h" goto usage
+if /I "%ARG%"=="--content" goto content_next
+
+rem Fallback for shells or callers that pass "--content=value" as one token.
+set "VAL="
+if /I "%ARG:~0,10%"=="--content=" set "VAL=%ARG:~10%"
+if defined VAL goto content_assign
+
+if /I "%ARG%"=="all" goto arg_all
+if /I "%ARG%"=="backend" goto arg_backend
+if /I "%ARG%"=="frontend" goto arg_frontend
+if /I "%ARG%"=="database" goto arg_database
+echo Unknown argument: %ARG%
 goto usage_error
 
-:set_all
+:content_next
+shift
+if "%~1"=="" goto missing_value
+set "VAL=%~1"
+
+:content_assign
+set "CONTENT=%VAL%"
+shift
+goto parse
+
+:missing_value
+echo Missing value for --content
+goto usage_error
+
+:arg_all
 set "CONTENT=all"
 shift
 goto parse
 
-:set_backend
+:arg_backend
 set "CONTENT=backend"
 shift
 goto parse
 
-:set_frontend
+:arg_frontend
 set "CONTENT=frontend"
 shift
 goto parse
 
-:set_database
+:arg_database
 set "CONTENT=database"
 shift
 goto parse
@@ -105,10 +133,11 @@ exit /b 0
 
 :usage
 echo Usage: start.bat [--content=all^|backend^|frontend^|database]
-echo   all       start database, check JDBC, then run frontend in foreground
-echo   backend   start database, then run Java CLI in foreground
-echo   frontend  run frontend only ^(default^)
-echo   database  start Docker MySQL only
+echo   --content=all       start database, check JDBC, then run frontend in foreground
+echo   --content=backend   start database, then run Java CLI in foreground
+echo   --content=frontend  run frontend only ^(default^)
+echo   --content=database  start Docker MySQL only
+echo Alt forms: start.bat --content all, start.bat all
 exit /b 0
 
 :usage_error
