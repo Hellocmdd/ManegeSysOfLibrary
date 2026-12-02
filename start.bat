@@ -133,10 +133,10 @@ exit /b 0
 
 :usage
 echo Usage: start.bat [--content=all^|backend^|frontend^|database]
-echo   all       start database, check JDBC, then run frontend in foreground
-echo   backend   start database, then run Java CLI in foreground
-echo   frontend  run frontend only ^(default^)
-echo   database  start Docker MySQL only
+echo   --content=all       start database, check JDBC, then run frontend in foreground
+echo   --content=backend   start database, then run Java CLI in foreground
+echo   --content=frontend  run frontend only ^(default^)
+echo   --content=database  start Docker MySQL only
 echo Alt forms: start.bat --content all, start.bat all
 exit /b 0
 
