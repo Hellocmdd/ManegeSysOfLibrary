@@ -31,6 +31,9 @@
 ManegeSysOfLibrary/
 ├── .agent/                    ← AI 协作提示词与 Java/JDBC 规范
 ├── .env.example               ← 前后端共用的唯一环境变量模板
+├── .github/workflows/ci.yml   ← CI：Java / 前端 / 契约 / Docker 真库集成
+├── docker-compose.yml         ← 本地 MySQL 8.4 容器
+├── start.sh / start.bat       ← 一键启动（--content=all|backend|frontend|database）
 ├── pom.xml                    ← Maven 依赖与构建配置
 ├── src/
 │   ├── backend/
@@ -126,7 +129,7 @@ start.bat --content=database
    docker compose up -d
    ```
 
-该方案已在 MySQL 8.4.13 上验证：干净初始化后基线为借阅 15 / 当前逾期 2，Java 真库集成 25/25 通过，前端真库冒烟通过。
+该方案已在 MySQL 8.4.13 上验证：干净初始化后基线为借阅 15 / 当前逾期 2，Java 测试 25/25 通过（含 7 个真库集成用例），前端真库冒烟通过。
 
 远端 MySQL 9.7.2 仍可继续使用；切换方式就是修改 `.env` 里的 `DB_HOST` / `DB_PORT` / `DB_USER` / `DB_PASSWORD`。
 

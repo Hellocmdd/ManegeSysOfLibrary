@@ -1,6 +1,6 @@
 # release.md — 交付
 
-截止 **2026-12-04**。CI 已配置 Java / 前端 / 前后端契约作业；真库集成测试需 `RUN_DB_INTEGRATION=1` 单独执行。本文件是交付前的执行清单，不是建议。
+截止 **2026-12-04**。CI 已配置 Java、前端、前后端契约与 Docker MySQL 真库集成四类作业（另有 secret guard 前置作业）；真库集成在 CI 自动执行，本地需 `RUN_DB_INTEGRATION=1` 开启。本文件是交付前的执行清单，不是建议。
 
 ## 1. 交付物清单
 
@@ -25,11 +25,11 @@
 
 ```powershell
 # 导出结构与数据（含存储过程）到仓库外的临时位置，避免污染目录编号
-mysqldump -u root -p --default-character-set=utf8mb4 --routines --databases library > $env:TEMP\library_dump.sql
+mysqldump -u root -p --default-character-set=utf8mb4 --routines --databases storageoflibrarysys > $env:TEMP\library_dump.sql
 
 # 重建验证：先建空库，再按顺序导入
-mysql -u root -p --default-character-set=utf8mb4 -e "DROP DATABASE IF EXISTS library; CREATE DATABASE library DEFAULT CHARACTER SET utf8mb4;"
-mysql -u root -p --default-character-set=utf8mb4 library < $env:TEMP\library_dump.sql
+mysql -u root -p --default-character-set=utf8mb4 -e "DROP DATABASE IF EXISTS storageoflibrarysys; CREATE DATABASE storageoflibrarysys DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+mysql -u root -p --default-character-set=utf8mb4 storageoflibrarysys < $env:TEMP\library_dump.sql
 ```
 
 - 重建后核对行数：读者 10、图书 20、副本 30、借阅 15。
@@ -49,7 +49,7 @@ mysql -u root -p --default-character-set=utf8mb4 library < $env:TEMP\library_dum
 
 - 根 `README.md`：项目简介、目录说明、环境要求、从零启动步骤、已知限制。
 - `docs/08_前端交付物/README.md`：页面清单、路由、依赖的存储过程与真实签名、验证记录、已知问题。
-- 已知限制如实写：`init.sql` 字段补齐情况、续借次数无数据库约束、读者登录只校验 `reader_id + name`、逾期口径。
+- 已知限制如实写：续借次数无数据库约束、不提供读者登录（管理员代选）、当前逾期口径、远程库 9.7.2 与任务书 8.4 的版本差异。
 - 全仓搜索 `TODO(`：每条要么已解决、要么写明阻塞与依赖方；交付版本不留无主 TODO。
 - 搜索 `password`、`123456`、`root`：确认没有真实凭据。
 
@@ -82,7 +82,7 @@ mysql -u root -p --default-character-set=utf8mb4 library < $env:TEMP\library_dum
 3. 对已借出副本再借 → 展示"不在馆"失败提示（证明返回码处理）。
 4. 打开读者借阅历史 → 归还 → 展示状态变为"已归还"、副本恢复可借。
 5. 打开报表页 → 逐张说明口径（尤其逾期清单为什么不含已归还记录）。
-6. 说明不足：字段补齐、续借约束、登录校验方式。
+6. 说明不足：续借次数无数据库约束、不提供读者登录（管理员代选）、MySQL 版本差异。
 
 ## 9. 禁止事项（硬性）
 

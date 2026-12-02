@@ -1,7 +1,7 @@
 -- =============================================================
 -- 09_查询样例.sql —— 前端页面用到的 SQL 与统计报表查询
 -- 与 queries.py 中的常量一一对应；改这里要同步改 queries.py。
--- 数据库：storageoflibrarysys（MySQL 9.7.2，InnoDB）
+-- 数据库：storageoflibrarysys（远程 MySQL 9.7.2 / 本地 Docker MySQL 8.4，InnoDB）
 -- =============================================================
 
 USE storageoflibrarysys;

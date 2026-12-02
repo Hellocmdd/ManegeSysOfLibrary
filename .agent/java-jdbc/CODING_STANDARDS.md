@@ -32,13 +32,13 @@
 - 必须使用 try-with-resources 关闭 `Connection`、`PreparedStatement`、`ResultSet`。
 - 生产查询禁止 `SELECT *`，必须显式列出字段。
 - 权威 SQL 为 `src/backend/sql/04_init.sql`、`05_存储过程.sql`、`06_测试数据.sql`；`src/backend/sql/java/` 下的 `create_tables.sql`、`insert_data.sql`、`query.sql` 是同口径同步副本。
-- 所有 SQL 已在远程 MySQL 9.7.2 实例中实际执行并核验结果；中文字符串比较必须固定排序规则，过程入参、局部字符串变量与 CHECK 字面量均显式使用 `utf8mb4_unicode_ci`。
+- 所有 SQL 已在远程 MySQL 9.7.2 与 Docker MySQL 8.4 中实际执行并核验结果；中文字符串比较必须固定排序规则，过程入参、局部字符串变量与 CHECK 字面量均显式使用 `utf8mb4_unicode_ci`。
 - 数据库连接参数来自环境变量或本地 `.env`；禁止在源码中写入主机、账号或密码。
 
 ## 4. 异常与事务
 
 - `SQLException` 必须捕获并补充上下文信息后向上抛出或转换，不允许空 catch。
-- 多步写操作必须在 Service 层显式开启事务：失败时 `rollback()`，成功时 `commit()`，最后恢复 `autoCommit` 状态。
+- 借/还/续等业务事务统一在数据库存储过程内实现；Java 侧不调用 `setAutoCommit(false)` / `commit()` / `rollback()`，只封装调用并复查结果。
 - 借书、还书、续借必须由 `borrow_book` / `return_book` / `renew_book` 三个存储过程在数据库内用事务保证一致性；Java 侧只封装调用并复查结果，不另开本地事务。当前范围不做预约业务。
 - 控制台向用户展示友好提示；详细堆栈通过 `java.util.logging` 记录，不用 `System.out` 打印异常堆栈。
 

@@ -47,11 +47,11 @@ src/frontend  Flask + Jinja2 + 原生 HTML/CSS → 登录 → 书目查询 → �
 - **借书要接 OUT 参数**：`CALL borrow_book(%s, %s, @p_result)` 之后必须再 `SELECT @p_result`，否则拿不到结果。`docs/08_前端交付物/README.md` 里的 `CALL borrow_book(reader_id, copy_id)` 是简化写法，与实际定义不符，**以 `.sql` 为准**。
 - **状态值是中文枚举**：`Borrow.status ∈ {'在借', '已归还', '已逾期'}`；`Reader.status` 1 正常 / 0 禁用；`Copy.is_available` 1 在馆 / 0 借出；`Borrow.is_overdue` 0 / 1。
 - **管理员密码在 SQL 侧比较**：`WHERE account = %s AND pwd = SHA2(%s, 256)`；测试账号 `admin / 123456`。明文密码不落库、不进代码。
-- **读者登录只校验 `reader_id + name`**：读者表没有密码字段。这是课程范围决定的，写进 README 的"已知限制"，不能描述成"安全登录"。
+- **不提供读者登录**：只有管理员用 `Admin.account + pwd` 登录；读者由管理员在页面上代选，读者表无密码字段，不能描述成"读者安全登录"。
 - **表结构已就绪**：`04_init.sql` 已按数据字典补齐全部字段、CHECK 与外键；`src/backend/sql/java/` 三份脚本是同口径同步副本。任何查询都按这六张表写，前端不得自行改表结构绕过。
 - **逾期口径已固定**：`is_overdue = 1` 表示"曾逾期"，包含已归还的历史记录（基线 4 条，其中 BR005、BR015 已归还）。当前逾期必须用 `return_date IS NULL AND due_date < CURDATE()`（基线 2 条：BR004、BR009），页面标题写明口径。
 - **数据量**：管理员 10、分类 11、读者 10、书籍 20、副本 30、借阅 15；当前未归还 8（在借 6、当前逾期 2）、已归还 7、曾逾期 4。
-- **截止 2026-12-04**，CI 已配置 Java / 前端 / 前后端契约与 Docker MySQL 真库集成作业；本地真库测试默认跳过，需 `RUN_DB_INTEGRATION=1`（已通过 7 个 Java 用例与 1 个前端冒烟）。交付 ZIP 命名按 `README.md` 末尾约定（`姓名+学号.zip`），不要改格式。
+- **截止 2026-12-04**，CI 已配置 Java / 前端 / 前后端契约与 Docker MySQL 真库集成作业；本地真库测试默认跳过，需 `RUN_DB_INTEGRATION=1`（已通过 7 个 Java 用例与 1 个前端冒烟）。交付 ZIP 命名按 `.agent/release.md` 第 6 节约定（`姓名+学号.zip`），不要改格式。
 - **托管远端以 `git remote -v` 为准**，不要照抄文档里的平台名。
 
 ### 常用命令（项目根目录执行）

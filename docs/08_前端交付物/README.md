@@ -46,8 +46,8 @@ src/frontend/
 
 ### 3.1 一键启动（推荐）
 
-- Windows：双击 `src/frontend/start.bat`
-- Linux / macOS / WSL：在 `src/frontend/` 执行 `./start.sh`
+- 推荐的方式：使用仓库根目录启动脚本，支持 `--content=all|backend|frontend|database`，详见根 `README.md`
+- 只启动前端：Windows 双击 `src/frontend/start.bat`；Linux / macOS / WSL 在 `src/frontend/` 执行 `./start.sh`
 
 脚本会依次：
 
@@ -115,7 +115,7 @@ $env:DB_PASSWORD = "你的 MySQL 密码"
 4. **让 Clash 放过内网段**：Clash 的 TUN/fake-ip 会把 `100.64.0.0/10` 也接走，表现为"连得上但立刻被断开"。在 Clash 规则里把 `100.64.0.0/10`（或 `100.123.95.127`）设为 `DIRECT`，或直接退出 Clash。
 5. 先用官方客户端自查，确认是库的问题还是网络的问题：
    ```powershell
-   & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -h 100.123.95.127 -P 3306 -u Manager -p --ssl-mode=REQUIRED
+   mysql --protocol=TCP -h "$DB_HOST" -P "$DB_PORT" -u "$DB_USER" -p --ssl-mode=REQUIRED
    ```
 6. 在仓库根目录 `.env` 填远程参数（模板见 `.env.example` 的"远程库走 Tailscale"段）：
    ```
@@ -203,5 +203,5 @@ SELECT @p_result;   -- 0 成功 / -1 不在馆 / -2 读者禁用 / -3 已借满 
 - [x] `start.bat` 一键启动（建 venv、装依赖、生成 .env）
 - [x] 四张统计报表可用
 - [x] `09_查询样例.sql` 汇总页面 SQL
-- [ ] `08_前端页面截图/` 放 4 张关键截图（等数据库可用后补）
+- [ ] 4 张页面截图待归档到 `08_前端页面截图/`（数据库已可用；需在真实页面上逐张截取，由应用线在 12/04 前完成）
 - [x] README 更新技术选型、路由与口径说明

@@ -77,7 +77,7 @@ renew_book(IN p_borrow_id VARCHAR(32))
 1. **表结构已统一**：`04_init.sql` 是六张表的唯一权威定义，字段、CHECK、外键与统一排序规则均已补齐；`src/backend/sql/java/create_tables.sql`、`insert_data.sql`、`query.sql` 是同口径同步副本，修改需先改权威文件再同步。
 2. **过程调用写法已同步**：前端 README 与本文档均使用三参 `CALL borrow_book(%s, %s, @p_result)`，并以 `05_存储过程.sql` 为准。
 3. **逾期口径已统一**：报表只用 `return_date IS NULL AND due_date < CURDATE()`；`is_overdue = 1` 只表示曾逾期，不得当作当前逾期。
-4. **配置示例含明文密码**：前端 README 的 `config.py` 示例写了 `password: '123456'`，实现时改为环境变量（见 `python-style.md` 第 6 节）。
+4. **演示口令说明**：`docs/08_前端交付物/09_查询样例.sql` 与 `.agent/release.md` 中的 `123456` 是课程演示口令，仅用于测试账号，不是真实凭据；运行配置仍只走环境变量与本地 `.env`。
 5. **续借次数无字段**：见 3.3，过程不限制续借次数，需在报告"不足与改进"里如实写。
 6. **真库集成已通过**：`DatabaseIntegrationTest` 7 个用例与前端 `test_live_db_smoke` 均已执行通过；执行中发现并修复了 `BR003` 日期基线错误与存储过程字符串排序规则冲突，详见 `docs/06_测试与优化/功能测试报告.md`。
 
